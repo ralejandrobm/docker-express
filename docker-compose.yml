@@ -1,18 +1,29 @@
-version: "3.9"
-
 services:
   app:
     build: .
     container_name: express_app
     working_dir: /usr/src/app
     volumes:
-      - ./products-back:/usr/src/app            # Monta tu código fuente local
-      - node_modules:/usr/src/app/node_modules  
+      - ./products-back:/usr/src/app            
+      # Monta tu código fuente local
+      - node_modules:/usr/src/app/node_modules
+      # Permite al orquestador escuchar algun cambio de estado 
+      - /var/run/docker.sock:/tmp/docker.sock:ro
     ports:
       - "8000:8000"
+    networks:
+      - web
     environment:
-      - NODE_ENV=development
+      NODE_ENV: development
+      VIRTUAL_HOST: web.ralejandro.com
+      VIRTUAL_PORT: 8000
+      LETSENCRYPT_HOST: web.ralejandro.com
+      LETSENCRYPT_EMAIL: ralejandrobm@gmail.com
     restart: unless-stopped
 
 volumes:
   node_modules:
+
+networks:
+  web:
+    external: true
